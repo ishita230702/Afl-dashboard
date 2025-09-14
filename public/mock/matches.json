@@ -1,0 +1,22 @@
+[
+  {
+    "id": "M001",
+    "date": "2025-08-15",
+    "opponents": "Team A vs Team B"
+  },
+  {
+    "id": "M002",
+    "date": "2025-08-22",
+    "opponents": "Team C vs Team D"
+  },
+  {
+    "id": "M003",
+    "date": "2025-09-01",
+    "opponents": "Team E vs Team F"
+  },
+  {
+    "id": "M004",
+    "date": "2025-09-07",
+    "opponents": "Team G vs Team H"
+  }
+]
