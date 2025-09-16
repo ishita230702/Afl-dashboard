@@ -109,11 +109,30 @@ export default function Login() {
     );
 
     if (isValidCredential) {
-      // Store authentication state in localStorage
+      // figure out role
+      const matchedStoredUser = storedUsers.find(
+        (u: any) =>
+          u.email.toLowerCase() === loginForm.email.toLowerCase() &&
+          u.password === loginForm.password,
+      );
+
+      // map built-in demo accounts to roles
+      const email = loginForm.email.toLowerCase();
+      const demoRole =
+        email === "admin@aflanalytics.com"
+          ? "admin"
+          : email === "coach@aflanalytics.com"
+            ? "coach"
+            : /* demo / anything else defaults to fan */ "fan";
+
+      const role = (matchedStoredUser?.role || demoRole).toLowerCase();
+
+      // Store authentication state
       localStorage.setItem("isAuthenticated", "true");
       localStorage.setItem("userEmail", loginForm.email);
+      localStorage.setItem("userRole", role); // used by dashboard tabs
+      localStorage.setItem("role", role.toUpperCase()); // used by ApiDiagnosticsGuard  <-- ADDED
 
-      // Successful login - redirect to dashboard
       navigate("/afl-dashboard");
     } else {
       setError(
@@ -195,6 +214,8 @@ export default function Login() {
       "userName",
       `${signupForm.firstName} ${signupForm.lastName}`,
     );
+    localStorage.setItem("userRole", (signupForm.role || "fan").toLowerCase());
+    localStorage.setItem("role", (signupForm.role || "FAN").toUpperCase()); // <-- ADDED
 
     // Clear the signup form
     setSignupForm({
@@ -247,6 +268,15 @@ export default function Login() {
         localStorage.setItem("userName", user.name);
         localStorage.setItem("authToken", token);
         localStorage.setItem("authProvider", user.provider);
+
+        // ---- ADDED: default OAuth role handling
+        const oauthRole =
+          user && typeof user.role === "string" && user.role
+            ? user.role
+            : "fan";
+        localStorage.setItem("userRole", oauthRole.toLowerCase()); // tabs
+        localStorage.setItem("role", oauthRole.toUpperCase()); // guard
+        // ----
 
         // Clear URL parameters
         window.history.replaceState(

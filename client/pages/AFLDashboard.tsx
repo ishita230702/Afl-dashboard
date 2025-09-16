@@ -339,6 +339,18 @@ type QueueItem = {
 
 export default function AFLDashboard() {
   const navigate = useNavigate();
+  // Role-based gating: fan can only access Player Performance; coach blocked from Api Diagnostics; admin full access
+  const role = (
+    localStorage.getItem("role") ||
+    localStorage.getItem("userRole") ||
+    "fan"
+  ).toLowerCase() as "fan" | "coach" | "admin";
+
+  const isFan = role === "fan";
+  const [activeTab, setActiveTab] = useState<string>(
+    isFan ? "performance" : "video",
+  );
+
   const [selectedPlayer, setSelectedPlayer] = useState(mockPlayers[0]);
   const [comparisonPlayer, setComparisonPlayer] = useState(mockPlayers[1]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -1776,7 +1788,14 @@ Export ID: ${Date.now()}-${Math.random().toString(36).substr(2, 9)}
       </header>
 
       <div className="container mx-auto px-4 py-6">
-        <Tabs defaultValue="video" className="space-y-6">
+        <Tabs
+          value={activeTab}
+          onValueChange={(v) => {
+            if (isFan && v !== "performance") return;
+            setActiveTab(v);
+          }}
+          className="space-y-6"
+        >
           <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger
               value="performance"
@@ -1785,15 +1804,27 @@ Export ID: ${Date.now()}-${Math.random().toString(36).substr(2, 9)}
               <BarChart3 className="w-4 h-4" />
               Player Performance
             </TabsTrigger>
-            <TabsTrigger value="crowd" className="flex items-center gap-2">
+            <TabsTrigger
+              value="crowd"
+              disabled={isFan}
+              className="flex items-center gap-2"
+            >
               <Users className="w-4 h-4" />
               Crowd Monitor
             </TabsTrigger>
-            <TabsTrigger value="reports" className="flex items-center gap-2">
+            <TabsTrigger
+              value="reports"
+              disabled={isFan}
+              className="flex items-center gap-2"
+            >
               <Download className="w-4 h-4" />
               Reports
             </TabsTrigger>
-            <TabsTrigger value="video" className="flex items-center gap-2">
+            <TabsTrigger
+              value="video"
+              disabled={isFan}
+              className="flex items-center gap-2"
+            >
               <Video className="w-4 h-4" />
               Video Analysis
             </TabsTrigger>
